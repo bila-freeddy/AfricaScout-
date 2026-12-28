@@ -45,7 +45,6 @@ class AuthController extends Controller
         'club_name' => $validated['name'],
     ]),
     'agent'     => $user->agentProfile()->create([]),
-    'recruteur' => $user->recruiterProfile()->create([]),
     default     => null,
 };
 

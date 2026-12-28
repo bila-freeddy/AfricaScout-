@@ -36,7 +36,7 @@ class PlayerAssignmentController extends Controller
     public function assignAgent(Request $request, PlayerProfile $playerProfile)
     {
         abort_unless(
-            in_array($request->user()->role, ['agent', 'recruteur']),
+            $request->user()->role === 'agent',
             403,
             'Réservé aux agents.'
         );

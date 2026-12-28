@@ -41,11 +41,6 @@ class User extends Authenticatable
     return $this->hasOne(Agent::class);
     }
 
-    public function recruiterProfile()
-    {
-    return $this->hasOne(Recruiter::class);
-    }
-
     public function shortlists()
     {
         return $this->hasMany(Shortlist::class);
