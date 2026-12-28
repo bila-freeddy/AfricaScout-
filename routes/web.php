@@ -61,3 +61,5 @@ Route::get('/club/signup', fn() => Inertia::render('ClubSignup'));
 Route::post('/players/{player}/videos', [ClubPlayerVideoController::class, 'store'])
     ->middleware('auth')->name('players.videos.store');
 
+
+Route::get('/messages', fn () => Inertia::render('Messages'))->name('messages');
