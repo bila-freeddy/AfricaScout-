@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\ConversationController;
+use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClubPlayerVideoController;
 use App\Http\Controllers\ContactRequestController;
@@ -62,4 +64,31 @@ Route::post('/players/{player}/videos', [ClubPlayerVideoController::class, 'stor
     ->middleware('auth')->name('players.videos.store');
 
 
-Route::get('/messages', fn () => Inertia::render('Messages'))->name('messages');
+Route::get('/messages', fn () => Inertia::render('Messages'))->middleware('auth')->name('messages');
+
+
+Route::middleware("auth")->prefix("web")->group(function () {
+    Route::get("/conversations", [ConversationController::class, "index"]);
+    Route::get("/conversations/{conversation}", [ConversationController::class, "show"]);
+    Route::get("/conversations/{conversation}/messages", [MessageController::class, "index"]);
+    Route::post("/conversations/{conversation}/messages", [MessageController::class, "store"]);
+});
+
+use Illuminate\Http\Request;
+
+Route::middleware("auth")->post("/web/locale", function (Request $request) {
+    $validated = $request->validate([
+        "locale" => ["required", "in:fr,en"],
+    ]);
+
+    $locale = $validated["locale"];
+    $request->session()->put("locale", $locale);
+
+    if ($user = $request->user()) {
+        $user->forceFill(["locale" => $locale])->save();
+    }
+
+    app()->setLocale($locale);
+
+    return back();
+})->name("locale.update");

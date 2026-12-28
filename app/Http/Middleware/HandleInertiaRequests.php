@@ -35,9 +35,25 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $locale = $user?->locale ?? $request->session()->get("locale", app()->getLocale());
+
+        if (in_array($locale, ["fr", "en"], true)) {
+            app()->setLocale($locale);
+        }
+
         return [
             ...parent::share($request),
-            //
+            "auth" => [
+                "user" => $user ? [
+                    "id" => $user->id,
+                    "name" => $user->name,
+                    "email" => $user->email,
+                    "role" => $user->role ?? null,
+                    "locale" => $user->locale ?? "fr",
+                ] : null,
+            ],
+            "locale" => app()->getLocale(),
         ];
     }
 }

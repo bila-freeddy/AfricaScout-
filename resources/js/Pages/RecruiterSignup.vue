@@ -1,4 +1,7 @@
 <script setup>
+import LocaleSwitcher from '@/Components/LocaleSwitcher.vue'
+import { useI18n } from '@/i18n'
+const { t } = useI18n()
 import { ref } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 
@@ -47,6 +50,7 @@ const handleSubmit = () => {
 
 <template>
   <div class="min-h-screen bg-gradient-to-br from-accent/10 via-background to-primary/10">
+    <div class="flex justify-end mb-4"><LocaleSwitcher /></div>
     <div class="container mx-auto px-4 py-8">
 
       <!-- Header -->
@@ -61,7 +65,7 @@ const handleSubmit = () => {
             <span class="font-bold text-2xl">AfricaScout</span>
           </div>
         </Link>
-        <h1 class="text-3xl md:text-4xl font-bold mb-2">Inscription Recruteur / Agent</h1>
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">{{ t('signup.recruiter_heading') }}</h1>
         <p class="text-muted-foreground">Découvrez les meilleurs talents africains</p>
       </div>
 
@@ -81,7 +85,7 @@ const handleSubmit = () => {
             <div class="grid md:grid-cols-2 gap-4">
 
               <div>
-                <label for="firstName" class="block mb-2">Prénom *</label>
+                <label for="firstName" class="block mb-2">{{ t('signup.first_name') }}</label>
                 <input
                   id="firstName"
                   v-model="form.firstName"
@@ -93,7 +97,7 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="lastName" class="block mb-2">Nom *</label>
+                <label for="lastName" class="block mb-2">{{ t('signup.last_name') }}</label>
                 <input
                   id="lastName"
                   v-model="form.lastName"
@@ -120,12 +124,12 @@ const handleSubmit = () => {
             <div class="grid md:grid-cols-2 gap-4">
 
               <div>
-                <label for="company" class="block mb-2">Entreprise / Agence *</label>
+                <label for="company" class="block mb-2">{{ t('signup.company') }}</label>
                 <input
                   id="company"
                   v-model="form.company"
                   type="text"
-                  placeholder="Nom de votre agence"
+                  :placeholder="t('signup.company_ph')"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-accent"
                   required
                 />
@@ -133,12 +137,12 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="jobTitle" class="block mb-2">Poste *</label>
+                <label for="jobTitle" class="block mb-2">{{ t('signup.job_title') }}</label>
                 <input
                   id="jobTitle"
                   v-model="form.jobTitle"
                   type="text"
-                  placeholder="Ex: Agent sportif, Recruteur"
+                  :placeholder="t('signup.job_title_ph')"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-accent"
                   required
                 />
@@ -175,12 +179,12 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="licenseNumber" class="block mb-2">Numéro de licence professionnelle</label>
+                <label for="licenseNumber" class="block mb-2">{{ t('signup.license_no') }}</label>
                 <input
                   id="licenseNumber"
                   v-model="form.licenseNumber"
                   type="text"
-                  placeholder="Optionnel"
+                  :placeholder="t('signup.optional_ph')"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
@@ -228,7 +232,7 @@ const handleSubmit = () => {
             <div class="space-y-4">
 
               <div>
-                <label class="block mb-3">Positions recherchées *</label>
+                <label class="block mb-3">{{ t('signup.positions_wanted') }}</label>
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                   <label
                     v-for="position in positions"
@@ -248,7 +252,7 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label class="block mb-3">Régions cibles en Afrique *</label>
+                <label class="block mb-3">{{ t('signup.regions_wanted') }}</label>
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                   <label
                     v-for="region in regions"
@@ -280,7 +284,7 @@ const handleSubmit = () => {
             </h2>
             <div class="grid md:grid-cols-2 gap-4">
               <div>
-                <label class="block mb-2">Photo de profil</label>
+                <label class="block mb-2">{{ t('signup.photo') }}</label>
                 <div class="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-accent transition-colors">
                   <svg class="w-8 h-8 mx-auto mb-2 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -289,7 +293,7 @@ const handleSubmit = () => {
                 </div>
               </div>
               <div>
-                <label class="block mb-2">Licence professionnelle (optionnel)</label>
+                <label class="block mb-2">{{ t('signup.license_file') }}</label>
                 <div class="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-accent transition-colors">
                   <svg class="w-8 h-8 mx-auto mb-2 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -330,7 +334,7 @@ const handleSubmit = () => {
 
               <div class="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label for="password" class="block mb-2">Mot de passe *</label>
+                  <label for="password" class="block mb-2">{{ t('signup.password') }}</label>
                   <div class="relative">
                     <input
                       id="password"

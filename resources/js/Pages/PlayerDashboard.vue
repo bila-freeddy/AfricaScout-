@@ -1,5 +1,6 @@
 <template>
   <div class="min-h-screen bg-input-background">
+    <div class="flex justify-end mb-4"><LocaleSwitcher /></div>
     <!-- NAVBAR -->
     <nav class="bg-white border-b border-border px-6 py-4">
       <div class="max-w-7xl mx-auto flex items-center justify-between">
@@ -20,7 +21,7 @@
       <!-- Bienvenue -->
       <div class="mb-8 flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-foreground mb-1">Bonjour, Amadou 👋</h1>
+          <h1 class="text-2xl font-bold text-foreground mb-1">{{ t('dashboard.greeting') }}</h1>
           <p class="text-muted-foreground text-sm">Voici un aperçu de votre profil aujourd'hui</p>
         </div>
         <a href="/player/1" class="px-4 py-2 bg-primary text-white rounded-xl text-sm font-medium hover:bg-primary-dark transition">
@@ -43,7 +44,7 @@
 
           <!-- Complétion profil -->
           <div class="bg-white rounded-2xl border border-border p-6">
-            <h2 class="font-semibold text-foreground mb-4">Complétion du profil</h2>
+            <h2 class="font-semibold text-foreground mb-4">{{ t('dashboard.completion') }}</h2>
             <div class="flex items-center justify-between mb-2">
               <span class="text-sm text-muted-foreground">Profil complété à</span>
               <span class="text-sm font-bold text-primary">65%</span>
@@ -63,7 +64,7 @@
 
           <!-- Mes stats -->
           <div class="bg-white rounded-2xl border border-border p-6">
-            <h2 class="font-semibold text-foreground mb-4">Statistiques de la saison</h2>
+            <h2 class="font-semibold text-foreground mb-4">{{ t('dashboard.season_stats') }}</h2>
             <div class="grid grid-cols-5 gap-3">
               <div class="text-center p-3 bg-green-50 rounded-xl">
                 <div class="text-xl font-bold text-primary">32</div>
@@ -91,8 +92,8 @@
           <!-- Vidéos -->
           <div class="bg-white rounded-2xl border border-border p-6">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="font-semibold text-foreground">Mes vidéos (2/3)</h2>
-              <button class="text-xs text-primary font-medium hover:underline">+ Ajouter</button>
+              <h2 class="font-semibold text-foreground">{{ t('dashboard.videos') }} (2/3)</h2>
+              <button class="text-xs text-primary font-medium hover:underline">{{ t('dashboard.add') }}</button>
             </div>
             <div class="space-y-3">
               <div v-for="v in videos" :key="v.title" class="flex items-center gap-3 p-3 bg-input-background rounded-xl">
@@ -103,7 +104,7 @@
                   <div class="text-sm font-medium text-foreground">{{ v.title }}</div>
                   <div class="text-xs text-muted-foreground">{{ v.views }} vues</div>
                 </div>
-                <button class="text-xs text-muted-foreground hover:text-red-500">Supprimer</button>
+                <button class="text-xs text-muted-foreground hover:text-red-500">{{ t('dashboard.remove') }}</button>
               </div>
             </div>
           </div>
@@ -115,7 +116,7 @@
 
           <!-- Statut -->
           <div class="bg-white rounded-2xl border border-border p-5">
-            <h3 class="font-semibold text-foreground mb-3">Mon statut</h3>
+            <h3 class="font-semibold text-foreground mb-3">{{ t('dashboard.my_status') }}</h3>
             <div class="space-y-2">
               <button v-for="s in statuts" :key="s.value"
                 @click="statut = s.value"
@@ -128,7 +129,7 @@
 
           <!-- Recruteurs intéressés -->
           <div class="bg-white rounded-2xl border border-border p-5">
-            <h3 class="font-semibold text-foreground mb-3">Recruteurs intéressés</h3>
+            <h3 class="font-semibold text-foreground mb-3">{{ t('dashboard.interested_recruiters') }}</h3>
             <div class="space-y-3">
               <div v-for="r in recruteurs" :key="r.name" class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-accent/10 flex items-center justify-center text-xs font-bold text-accent">
@@ -145,7 +146,7 @@
 
           <!-- Plan actuel -->
           <div class="bg-primary/5 border-2 border-primary rounded-2xl p-5">
-            <h3 class="font-semibold text-foreground mb-1">Plan actuel : Gratuit</h3>
+            <h3 class="font-semibold text-foreground mb-1">{{ t('dashboard.current_plan') }}</h3>
             <p class="text-xs text-muted-foreground mb-3">Passez au plan Pro pour plus de visibilité</p>
             <a href="/player/signup" class="block w-full text-center bg-primary text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-primary-dark transition">
               Passer au Pro — 80$/mois
@@ -159,36 +160,40 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import LocaleSwitcher from '@/Components/LocaleSwitcher.vue'
+import { useI18n } from '@/i18n'
+const { t } = useI18n()
 import { ref } from 'vue'
 
 const statut = ref('Libre')
 
-const stats = [
-  { label: 'Vues du profil', value: '1 247', color: 'text-primary', sub: 'Ce mois-ci' },
-  { label: 'Recruteurs intéressés', value: '8', color: 'text-accent', sub: 'Cette semaine' },
-  { label: 'Messages reçus', value: '3', color: 'text-primary', sub: 'Non lus' },
-  { label: 'Shortlists', value: '12', color: 'text-accent', sub: 'Recruteurs' },
-]
+const stats = computed(() => [
+  { label: t('dashboard.stat_views'), value: '1 247', color: 'text-primary', sub: t('dashboard.stat_views_sub') },
+  { label: t('dashboard.stat_recruiters'), value: '8', color: 'text-accent', sub: t('dashboard.stat_recruiters_sub') },
+  { label: t('dashboard.stat_messages'), value: '3', color: 'text-primary', sub: t('dashboard.stat_messages_sub') },
+  { label: t('dashboard.stat_shortlists'), value: '12', color: 'text-accent', sub: t('dashboard.stat_shortlists_sub') },
+])
 
-const checklist = [
-  { label: 'Photo de profil ajoutée', done: false },
-  { label: 'Informations personnelles complètes', done: true },
-  { label: 'Au moins 1 vidéo uploadée', done: true },
-  { label: 'Statistiques de la saison renseignées', done: true },
-  { label: 'Documents uploadés (CV sportif)', done: false },
-  { label: 'Profil vérifié', done: false },
-]
+const checklist = computed(() => [
+{ label: t('dashboard.check_photo'), done: false },
+  { label: t('dashboard.check_info'), done: true },
+  { label: t('dashboard.check_video'), done: true },
+  { label: t('dashboard.check_stats'), done: true },
+  { label: t('dashboard.check_docs'), done: false },
+  { label: t('dashboard.check_verified'), done: false },
+])
 
 const videos = [
   { title: 'Highlights Saison 2025/26', views: 342 },
   { title: 'Compétences défensives', views: 189 },
 ]
 
-const statuts = [
-  { value: 'Libre', label: '🟢 Libre — disponible immédiatement', activeClass: 'border-primary bg-primary/5 text-primary' },
-  { value: 'Sous contrat', label: '🟠 Sous contrat', activeClass: 'border-accent bg-accent/5 text-accent' },
-  { value: 'Avec agent', label: '🔵 Représenté par un agent', activeClass: 'border-blue-500 bg-blue-50 text-blue-600' },
-]
+const statuts = computed(() => [
+  { value: 'Libre', label: t('dashboard.status_free'), activeClass: 'border-primary bg-primary/5 text-primary' },
+  { value: 'Sous contrat', label: t('dashboard.status_contract'), activeClass: 'border-accent bg-accent/5 text-accent' },
+  { value: 'Avec agent', label: t('dashboard.status_agent'), activeClass: 'border-blue-500 bg-blue-50 text-blue-600' },
+])
 
 const recruteurs = [
   { initials: 'JD', name: 'Jean Dupont', club: 'FC Lyon B' },

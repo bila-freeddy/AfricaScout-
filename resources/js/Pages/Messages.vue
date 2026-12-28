@@ -1,4 +1,7 @@
 <script setup>
+import { useI18n } from '@/i18n'
+const { locale, t } = useI18n()
+import LocaleSwitcher from '@/Components/LocaleSwitcher.vue'
 import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import axios from 'axios';
 
@@ -28,7 +31,7 @@ function buildAuthHeaders() {
 }
 
 const api = axios.create({
-  baseURL: '/api/v1',
+  baseURL: '/web',
   withCredentials: true,
 });
 
@@ -37,7 +40,7 @@ const activeConversation = computed(() =>
 );
 
 function conversationTitle(conv) {
-  if (!conv) return 'Conversation';
+  if (!conv) return t('messages.conversation_fallback');
   if (conv.title) return conv.title;
 
   const other =
@@ -185,7 +188,7 @@ onBeforeUnmount(() => {
     <div class="mx-auto max-w-6xl px-4 py-6">
       <div class="mb-4 flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold tracking-tight">Messagerie</h1>
+          <h1 class="text-2xl font-bold tracking-tight">{{ t('messages.title') }}</h1>
           <p class="text-sm text-slate-500">
             Échanges liés à vos demandes de contact AfricaScout
           </p>
@@ -195,8 +198,9 @@ onBeforeUnmount(() => {
           class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-slate-100"
           @click="fetchConversations(false)"
         >
-          Actualiser
+          {{ t('messages.refresh') }}
         </button>
+        <LocaleSwitcher />
       </div>
 
       <div
@@ -209,7 +213,7 @@ onBeforeUnmount(() => {
       <div class="grid h-[72vh] grid-cols-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:grid-cols-3">
         <aside class="flex flex-col border-b border-slate-200 md:border-b-0 md:border-r">
           <div class="border-b border-slate-100 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Conversations ({{ conversations.length }})
+            {{ t('messages.conversations') }} ({{ conversations.length }})
           </div>
 
           <div v-if="loadingConversations" class="p-4 text-sm text-slate-500">
@@ -217,7 +221,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div v-else-if="conversations.length === 0" class="p-6 text-sm text-slate-500">
-            Aucune conversation pour le moment. Acceptez ou initiez une demande de contact pour démarrer.
+            {{ t('messages.empty_conversations') }}
           </div>
 
           <ul v-else class="flex-1 divide-y divide-slate-100 overflow-y-auto">
@@ -247,7 +251,7 @@ onBeforeUnmount(() => {
         <section class="flex flex-col md:col-span-2">
           <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
             <div class="font-semibold text-slate-900">
-              {{ activeConversation ? conversationTitle(activeConversation) : 'Sélectionnez une conversation' }}
+              {{ activeConversation ? conversationTitle(activeConversation) : t('messages.select_conversation') }}
             </div>
             <span
               v-if="activeConversation?.original_language || activeConversation?.locale"
@@ -270,7 +274,7 @@ onBeforeUnmount(() => {
             </div>
 
             <div v-else-if="messages.length === 0" class="text-sm text-slate-400">
-              Aucun message dans cette conversation. Envoyez le premier.
+              {{ t('messages.empty_messages') }}
             </div>
 
             <template v-else>
@@ -309,7 +313,7 @@ onBeforeUnmount(() => {
               v-model="draft"
               rows="2"
               :disabled="!activeConversationId || sending"
-              placeholder="Écrire un message... (Entrée pour envoyer, Maj+Entrée pour sauter une ligne)"
+              :placeholder="t('messages.placeholder')"
               class="flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none disabled:bg-slate-100"
               @keydown="onKeydown"
             />
@@ -318,7 +322,7 @@ onBeforeUnmount(() => {
               :disabled="!activeConversationId || sending || !draft.trim()"
               class="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {{ sending ? 'Envoi...' : 'Envoyer' }}
+              {{ sending ? t('messages.sending') : t('messages.send') }}
             </button>
           </form>
         </section>
