@@ -16,17 +16,17 @@ Route::get('/', fn() => Inertia::render('Home'));
 
 // ─── Authentification ──────────────────────────────────────────────
 Route::get('/login',  [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'Login'])->name('login.submit');
+Route::post('/login', [AuthController::class, 'Login'])->name('login.submit')->middleware('throttle:5,1,login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ─── Inscription ───────────────────────────────────────────────────
 Route::get('/inscription',        [RegistrationController::class, 'chooseRole'])->name('register.choose');
 Route::get('/inscription/joueur', [RegistrationController::class, 'showPlayerForm'])->name('register.player.form');
-Route::post('/inscription/joueur',[RegistrationController::class, 'registerPlayer'])->name('register.player.submit');
+Route::post('/inscription/joueur',[RegistrationController::class, 'registerPlayer'])->name('register.player.submit')->middleware('throttle:5,1,register');
 Route::get('/inscription/agent',  [RegistrationController::class, 'showAgentForm'])->name('register.agent.form');
-Route::post('/inscription/agent', [RegistrationController::class, 'registerAgent'])->name('register.agent.submit');
+Route::post('/inscription/agent', [RegistrationController::class, 'registerAgent'])->name('register.agent.submit')->middleware('throttle:5,1,register');
 Route::get('/inscription/club',   [RegistrationController::class, 'showClubForm'])->name('register.club.form');
-Route::post('/inscription/club',  [RegistrationController::class, 'registerClub'])->name('register.club.submit');
+Route::post('/inscription/club',  [RegistrationController::class, 'registerClub'])->name('register.club.submit')->middleware('throttle:5,1,register');
 
 // ─── Profils joueurs publics ───────────────────────────────────────
 Route::get('/player/signup',    fn() => Inertia::render('PlayerSignup'));
