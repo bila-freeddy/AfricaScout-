@@ -63,8 +63,24 @@ class PlayerVideoController extends Controller
     /**
      * Affiche une vidéo.
      */
-    public function show(PlayerVideo $playerVideo)
+        public function show(Request $request, PlayerVideo $playerVideo)
     {
+        $userId = $request->user()?->id;
+        $profile = $playerVideo->playerProfile;
+
+        $isOwner = $userId && $profile && (
+            $profile->user_id === $userId
+            || $profile->club_user_id === $userId
+            || $profile->agent_user_id === $userId
+        );
+
+        if (! $isOwner) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Forbidden',
+            ], 403);
+        }
+
         return response()->json([
             'success' => true,
             'data'    => $playerVideo,

@@ -24,7 +24,6 @@ class PlayerProfile extends Model
         'height_cm',
         'weight_kg',
 
-        'contract_status',
         'contract_end_date',
 
         'declares_free_agent',
@@ -33,9 +32,12 @@ class PlayerProfile extends Model
 
         'club_user_id',
         'agent_user_id',
+        'pending_agent_user_id',
 
         'available',
     ];
+
+    protected $hidden = ['free_agent_proof_type', 'free_agent_proof_reference'];
 
     protected $casts = [
         'date_of_birth'       => 'date',

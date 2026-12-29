@@ -8,7 +8,7 @@ class StorePlayerProfileRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->role === 'joueur';
     }
 
     public function rules(): array
