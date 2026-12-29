@@ -24,3 +24,4 @@ Homestead.yaml
 Thumbs.db
 /bootstrap/cache/*.php
 /public/vendoraudit_report.md
+/public/vendor/
