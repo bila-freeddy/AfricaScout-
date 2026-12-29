@@ -55,6 +55,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/players/{playerProfile}/assign-club', [PlayerAssignmentController::class, 'assignClub']);
         Route::post('/players/{playerProfile}/assign-agent', [PlayerAssignmentController::class, 'assignAgent']);
         Route::post('/players/me/confirm-agent', [PlayerAssignmentController::class, 'confirmAgent']);
+        Route::post('/transfers/{transfer}/confirm', [PlayerAssignmentController::class, 'confirmTransfer']);
         Route::post('/players/me/reject-agent', [PlayerAssignmentController::class, 'rejectAgent']);
 
         /*

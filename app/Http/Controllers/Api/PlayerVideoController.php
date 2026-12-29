@@ -15,13 +15,21 @@ class PlayerVideoController extends Controller
      */
     public function index(Request $request)
     {
-        $profile = $request->user()->playerProfile;
+        $user = $request->user();
+        $profile = $user?->playerProfile;
 
         if (!$profile) {
             return response()->json([
                 'success' => false,
                 'message' => 'Profil joueur introuvable.',
             ], 404);
+        }
+
+        if (! $profile->canBeManagedBy($user)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Forbidden',
+            ], 403);
         }
 
         return response()->json([
@@ -35,13 +43,21 @@ class PlayerVideoController extends Controller
      */
     public function store(PlayerVideoRequest $request)
     {
-        $profile = $request->user()->playerProfile;
+        $user = $request->user();
+        $profile = $user?->playerProfile;
 
         if (!$profile) {
             return response()->json([
                 'success' => false,
                 'message' => 'Profil joueur introuvable.',
             ], 404);
+        }
+
+        if (! $profile->canBeManagedBy($user)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Forbidden',
+            ], 403);
         }
 
         $path = $request->file('video')->store('player-videos', 'public');
@@ -65,7 +81,8 @@ class PlayerVideoController extends Controller
      */
         public function show(Request $request, PlayerVideo $playerVideo)
     {
-        $userId = $request->user()?->id;
+        $user = $request->user() ?? auth('sanctum')->user();
+        $userId = $user?->id;
         $profile = $playerVideo->playerProfile;
 
         $isOwner = $userId && $profile && (
@@ -92,7 +109,10 @@ class PlayerVideoController extends Controller
      */
     public function destroy(Request $request, PlayerVideo $playerVideo)
     {
-        if ($playerVideo->playerProfile->user_id !== $request->user()->id) {
+        $user = $request->user() ?? auth('sanctum')->user();
+        $profile = $playerVideo->playerProfile;
+
+        if (! $user || ! $profile || ! $profile->canBeManagedBy($user)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Forbidden',
