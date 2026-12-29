@@ -10,8 +10,7 @@ use Illuminate\Http\Request;
 class PlayerAssignmentController extends Controller
 {
     // POST /api/v1/players/{playerProfile}/assign-club
-    // Un club revendique directement un joueur libre. Pas de confirmation
-    // nécessaire côté club (c'est lui qui inscrit/gère).
+    // Un club initie une demande de transfert (Transfer pending) soumise aux confirmations requises.
     public function assignClub(Request $request, PlayerProfile $playerProfile)
     {
         $user = $request->user();
