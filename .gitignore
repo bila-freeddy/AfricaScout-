@@ -23,4 +23,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /bootstrap/cache/*.php
-/public/vendor
+/public/vendoraudit_report.md
+/public/vendor/

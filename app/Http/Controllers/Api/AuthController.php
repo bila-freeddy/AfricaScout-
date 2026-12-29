@@ -19,7 +19,7 @@ class AuthController extends Controller
         'name'     => ['required', 'string', 'max:255'],
         'email'    => ['required', 'email', 'unique:users,email'],
         'password' => ['required', 'confirmed', Password::defaults()],
-        'role'     => ['required', 'in:joueur,club,agent,recruteur,admin'],
+        'role'     => ['required', 'in:joueur,club,agent,recruteur'],
     ]);
 
     $user = User::create([
@@ -45,7 +45,6 @@ class AuthController extends Controller
         'club_name' => $validated['name'],
     ]),
     'agent'     => $user->agentProfile()->create([]),
-    'recruteur' => $user->recruiterProfile()->create([]),
     default     => null,
 };
 

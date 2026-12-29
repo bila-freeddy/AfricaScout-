@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\PlayerProfileRequest;
+use App\Http\Requests\StorePlayerProfileRequest;
+use App\Http\Requests\UpdatePlayerProfileRequest;
 use App\Models\PlayerProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,7 +15,7 @@ class PlayerProfileController extends Controller
     // GET /api/v1/players
     public function index(Request $request)
     {
-        $players = PlayerProfile::with('user')
+        $players = PlayerProfile::with('user:id,name')
             ->when($request->position, fn($q) => $q->where('position', $request->position))
             ->when($request->nationality, fn($q) => $q->where('nationality', $request->nationality))
             ->when($request->contract_status, function ($q) use ($request) {
@@ -63,9 +64,9 @@ class PlayerProfileController extends Controller
     }
 
     // PUT /api/v1/players/me
-    public function updateMe(PlayerProfileRequest $request)
+    public function updateMe(UpdatePlayerProfileRequest $request)
     {
-        $profile = $request->user()->playerProfile;
+        $profile = $request->user()->playerProfile()->first();
 
         if (!$profile) {
             return response()->json([
@@ -85,7 +86,7 @@ class PlayerProfileController extends Controller
     // GET /api/v1/players/{playerProfile}
     public function show(PlayerProfile $playerProfile)
     {
-        $playerProfile->load('user', 'videos');
+        $playerProfile->load('user:id,name', 'videos');
 
         return response()->json([
             'success' => true,
@@ -94,7 +95,7 @@ class PlayerProfileController extends Controller
     }
 
     // POST /api/v1/players
-    public function store(PlayerProfileRequest $request)
+    public function store(StorePlayerProfileRequest $request)
     {
         if ($request->user()->playerProfile) {
             return response()->json([
@@ -115,31 +116,36 @@ class PlayerProfileController extends Controller
     }
 
     // PUT /api/v1/players/{playerProfile}
-    public function update(UpdatePlayerProfileRequest $request, PlayerProfile $playerProfile)
+public function update(UpdatePlayerProfileRequest $request, PlayerProfile $playerProfile)
     {
-        $authorized = $playerProfile->club_user_id
-            ? $playerProfile->club_user_id === $request->user()->id
-            : $playerProfile->user_id === $request->user()->id;
+        $user = $request->user();
+        $authorized = $user && in_array($user->id, array_filter([
+            $playerProfile->user_id,
+            $playerProfile->club_user_id,
+            $playerProfile->agent_user_id,
+        ]), true);
 
-        if (!$authorized) {
+        if (! $authorized) {
             return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
-    }
+        }
 
-    $playerProfile->update($request->validated());
+        $playerProfile->update($request->validated());
 
-    return response()->json(['success' => true, 'data' => $playerProfile->fresh()]);
+        return response()->json(['success' => true, 'data' => $playerProfile->fresh()]);
     }
 
     // DELETE /api/v1/players/{playerProfile}
-    public function destroy(PlayerProfile $playerProfile)
+public function destroy(PlayerProfile $playerProfile)
     {
-        $authorized = $playerProfile->club_user_id
-        ? $playerProfile->club_user_id === auth()->id()
-        : $playerProfile->user_id === auth()->id();
+        $user = auth()->user();
+        $authorized = $user && (
+            $playerProfile->user_id === $user->id
+            || ($user->role ?? null) === 'admin'
+        );
 
-        if (!$authorized) {
-        return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
-    }
+        if (! $authorized) {
+            return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
+        }
 
         $playerProfile->delete();
 

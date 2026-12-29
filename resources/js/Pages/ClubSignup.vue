@@ -1,4 +1,7 @@
 <script setup>
+import LocaleSwitcher from '@/Components/LocaleSwitcher.vue'
+import { useI18n } from '@/i18n'
+const { t } = useI18n()
 import { ref } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 
@@ -29,6 +32,7 @@ const handleSubmit = () => {
 
 <template>
   <div class="min-h-screen bg-gradient-to-br from-primary/10 via-background to-accent/10">
+    <div class="flex justify-end mb-4"><LocaleSwitcher /></div>
     <div class="container mx-auto px-4 py-8">
 
       <!-- Header -->
@@ -44,7 +48,7 @@ const handleSubmit = () => {
             <span class="font-bold text-2xl">AfricaScout</span>
           </div>
         </Link>
-        <h1 class="text-3xl md:text-4xl font-bold mb-2">Inscription Club</h1>
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">{{ t('signup.club_heading') }}</h1>
         <p class="text-muted-foreground">Recrutez les meilleurs talents africains pour votre équipe</p>
       </div>
 
@@ -75,7 +79,7 @@ const handleSubmit = () => {
                   id="clubName"
                   v-model="form.clubName"
                   type="text"
-                  placeholder="Ex: FC Exemple"
+                  :placeholder="t('signup.club_example_ph')"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
@@ -114,12 +118,12 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="league" class="block mb-2">Ligue / Championnat *</label>
+                <label for="league" class="block mb-2">{{ t('signup.league') }}</label>
                 <input
                   id="league"
                   v-model="form.league"
                   type="text"
-                  placeholder="Ex: Ligue 1, Premier League"
+                  :placeholder="t('signup.league_ph')"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
@@ -127,7 +131,7 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="division" class="block mb-2">Division *</label>
+                <label for="division" class="block mb-2">{{ t('signup.division') }}</label>
                 <select
                   id="division"
                   v-model="form.division"
@@ -145,7 +149,7 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="foundedYear" class="block mb-2">Année de création</label>
+                <label for="foundedYear" class="block mb-2">{{ t('signup.founded_year') }}</label>
                 <input
                   id="foundedYear"
                   v-model="form.foundedYear"
@@ -159,12 +163,12 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="stadium" class="block mb-2">Stade</label>
+                <label for="stadium" class="block mb-2">{{ t('signup.stadium') }}</label>
                 <input
                   id="stadium"
                   v-model="form.stadium"
                   type="text"
-                  placeholder="Nom du stade"
+                  :placeholder="t('signup.stadium_ph')"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <p v-if="form.errors.stadium" class="text-red-500 text-sm mt-1">{{ form.errors.stadium }}</p>
@@ -187,7 +191,7 @@ const handleSubmit = () => {
             <div class="grid md:grid-cols-2 gap-4">
 
               <div>
-                <label for="contactFirstName" class="block mb-2">Prénom *</label>
+                <label for="contactFirstName" class="block mb-2">{{ t('signup.first_name') }}</label>
                 <input
                   id="contactFirstName"
                   v-model="form.contactFirstName"
@@ -199,7 +203,7 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="contactLastName" class="block mb-2">Nom *</label>
+                <label for="contactLastName" class="block mb-2">{{ t('signup.last_name') }}</label>
                 <input
                   id="contactLastName"
                   v-model="form.contactLastName"
@@ -211,7 +215,7 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="contactPosition" class="block mb-2">Poste dans le club *</label>
+                <label for="contactPosition" class="block mb-2">{{ t('signup.contact_position') }}</label>
                 <select
                   id="contactPosition"
                   v-model="form.contactPosition"
@@ -261,7 +265,7 @@ const handleSubmit = () => {
               Logo du Club
             </h2>
             <div class="max-w-md">
-              <label class="block mb-2">Logo officiel</label>
+              <label class="block mb-2">{{ t('signup.logo') }}</label>
               <div class="border-2 border-dashed border-border rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-colors">
                 <svg class="w-10 h-10 mx-auto mb-2 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -305,7 +309,7 @@ const handleSubmit = () => {
 
               <div class="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label for="password" class="block mb-2">Mot de passe *</label>
+                  <label for="password" class="block mb-2">{{ t('signup.password') }}</label>
                   <div class="relative">
                     <input
                       id="password"

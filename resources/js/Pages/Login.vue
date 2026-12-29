@@ -1,27 +1,29 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
+import { useI18n } from '@/i18n'
+const { t } = useI18n()
 
 const showPassword = ref(false)
 const selectedUserType = ref(null)
 
-const userTypes = [
+const userTypes = computed(() => [
   {
     type: 'player',
-    label: 'Joueur',
+    label: t('auth.role_player'),
     gradient: 'from-primary to-primary/80',
   },
   {
     type: 'recruiter',
-    label: 'Recruteur',
+    label: t('auth.role_recruiter'),
     gradient: 'from-accent to-accent/80',
   },
   {
     type: 'club',
-    label: 'Club',
+    label: t('auth.role_club'),
     gradient: 'from-primary to-accent',
   },
-]
+])
 
 const form = useForm({
   email: '',
@@ -35,7 +37,7 @@ const canSubmit = computed(() => selectedUserType.value !== null && !form.proces
 const handleLogin = () => {
   if (!selectedUserType.value) return
   form.user_type = selectedUserType.value
-  form.post(route('login'), {
+  form.post('/login', {
     onError: () => {},
   })
 }

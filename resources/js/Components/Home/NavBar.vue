@@ -10,33 +10,37 @@
       </a>
 
       <div class="hidden md:flex items-center gap-8">
-        <a href="#features" class="text-gray-600 hover:text-primary text-sm transition-colors">Fonctionnalités</a>
-        <a href="#players" class="text-gray-600 hover:text-primary text-sm transition-colors">Joueurs</a>
-        <a href="#testimonials" class="text-gray-600 hover:text-primary text-sm transition-colors">Témoignages</a>
-        <a href="#pricing" class="text-gray-600 hover:text-primary text-sm transition-colors">Tarifs</a>
+        <a href="#features" class="text-gray-600 hover:text-primary text-sm transition-colors">{{ t('nav.features') }}</a>
+        <a href="#players" class="text-gray-600 hover:text-primary text-sm transition-colors">{{ t('nav.players') }}</a>
+        <a href="#testimonials" class="text-gray-600 hover:text-primary text-sm transition-colors">{{ t('nav.testimonials') }}</a>
+        <a href="#pricing" class="text-gray-600 hover:text-primary text-sm transition-colors">{{ t('nav.pricing') }}</a>
       </div>
 
       <div class="hidden md:flex items-center gap-3">
-        <a href="/login" class="text-gray-600 hover:text-gray-900 text-sm font-medium px-4 py-2 hover:bg-gray-50 rounded-lg transition">Connexion</a>
-        <a href="/inscription" class="bg-primary text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-primary-dark transition">S'inscrire</a>
+        <LocaleSwitcher />
+        <a href="/login" class="text-gray-600 hover:text-gray-900 text-sm font-medium px-4 py-2 hover:bg-gray-50 rounded-lg transition">{{ t('nav.login') }}</a>
+        <a href="/inscription" class="bg-primary text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-primary-dark transition">{{ t('nav.register') }}</a>
       </div>
 
-      <button class="md:hidden p-2 hover:bg-gray-100 rounded-lg" @click="mobileOpen = !mobileOpen">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path v-if="mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-          <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
+      <div class="flex items-center gap-2 md:hidden">
+        <LocaleSwitcher />
+        <button class="p-2 hover:bg-gray-100 rounded-lg" @click="mobileOpen = !mobileOpen">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path v-if="mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div v-if="mobileOpen" class="md:hidden pt-4 pb-6 space-y-3 border-t border-gray-100 mt-4">
-      <a href="#features" class="block py-2 text-gray-600 hover:text-primary text-sm" @click="mobileOpen = false">Fonctionnalités</a>
-      <a href="#players" class="block py-2 text-gray-600 hover:text-primary text-sm" @click="mobileOpen = false">Joueurs</a>
-      <a href="#testimonials" class="block py-2 text-gray-600 hover:text-primary text-sm" @click="mobileOpen = false">Témoignages</a>
-      <a href="#pricing" class="block py-2 text-gray-600 hover:text-primary text-sm" @click="mobileOpen = false">Tarifs</a>
+      <a href="#features" class="block py-2 text-gray-600 hover:text-primary text-sm" @click="mobileOpen = false">{{ t('nav.features') }}</a>
+      <a href="#players" class="block py-2 text-gray-600 hover:text-primary text-sm" @click="mobileOpen = false">{{ t('nav.players') }}</a>
+      <a href="#testimonials" class="block py-2 text-gray-600 hover:text-primary text-sm" @click="mobileOpen = false">{{ t('nav.testimonials') }}</a>
+      <a href="#pricing" class="block py-2 text-gray-600 hover:text-primary text-sm" @click="mobileOpen = false">{{ t('nav.pricing') }}</a>
       <div class="pt-2 space-y-2">
-        <a href="/Login" class="block text-center border border-gray-200 py-2 rounded-xl text-sm hover:bg-gray-50 transition">Connexion</a>
-        <a href="/inscription" class="block text-center bg-primary text-white py-2 rounded-xl text-sm font-semibold hover:bg-primary-dark transition">S'inscrire</a>
+        <a href="/login" class="block text-center border border-gray-200 py-2 rounded-xl text-sm hover:bg-gray-50 transition">{{ t('nav.login') }}</a>
+        <a href="/inscription" class="block text-center bg-primary text-white py-2 rounded-xl text-sm font-semibold hover:bg-primary-dark transition">{{ t('nav.register') }}</a>
       </div>
     </div>
   </nav>
@@ -44,7 +48,10 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import LocaleSwitcher from '@/Components/LocaleSwitcher.vue'
+import { useI18n } from '@/i18n'
 
+const { t } = useI18n()
 const mobileOpen = ref(false)
 const scrolled = ref(false)
 

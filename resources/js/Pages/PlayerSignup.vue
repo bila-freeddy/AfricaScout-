@@ -1,4 +1,7 @@
 <script setup>
+import LocaleSwitcher from '@/Components/LocaleSwitcher.vue'
+import { useI18n } from '@/i18n'
+const { t } = useI18n()
 import { ref, computed } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 
@@ -31,6 +34,7 @@ const handleSubmit = () => {
 
 <template>
   <div class="min-h-screen bg-gradient-to-br from-primary/10 via-background to-accent/10">
+    <div class="flex justify-end mb-4"><LocaleSwitcher /></div>
     <div class="container mx-auto px-4 py-8">
 
       <!-- Header -->
@@ -45,7 +49,7 @@ const handleSubmit = () => {
             <span class="font-bold text-2xl">AfricaScout</span>
           </div>
         </Link>
-        <h1 class="text-3xl md:text-4xl font-bold mb-2">Inscription Joueur</h1>
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">{{ t('signup.player_heading') }}</h1>
         <p class="text-muted-foreground">Créez votre profil et commencez votre carrière internationale</p>
       </div>
 
@@ -66,7 +70,7 @@ const handleSubmit = () => {
             <div class="grid md:grid-cols-2 gap-4">
 
               <div>
-                <label for="firstName" class="block mb-2">Prénom *</label>
+                <label for="firstName" class="block mb-2">{{ t('signup.first_name') }}</label>
                 <input
                   id="firstName"
                   v-model="form.firstName"
@@ -78,7 +82,7 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="lastName" class="block mb-2">Nom *</label>
+                <label for="lastName" class="block mb-2">{{ t('signup.last_name') }}</label>
                 <input
                   id="lastName"
                   v-model="form.lastName"
@@ -155,7 +159,7 @@ const handleSubmit = () => {
             <div class="grid md:grid-cols-2 gap-4">
 
               <div>
-                <label for="position" class="block mb-2">Position *</label>
+                <label for="position" class="block mb-2">{{ t('signup.position_req') }}</label>
                 <select
                   id="position"
                   v-model="form.position"
@@ -178,7 +182,7 @@ const handleSubmit = () => {
               </div>
 
               <div>
-                <label for="preferredFoot" class="block mb-2">Pied fort *</label>
+                <label for="preferredFoot" class="block mb-2">{{ t('signup.preferred_foot') }}</label>
                 <select
                   id="preferredFoot"
                   v-model="form.preferredFoot"
@@ -252,7 +256,7 @@ const handleSubmit = () => {
             <div class="grid md:grid-cols-2 gap-4">
 
               <div>
-                <label for="status" class="block mb-2">Statut actuel *</label>
+                <label for="status" class="block mb-2">{{ t('signup.status_req') }}</label>
                 <select
                   id="status"
                   v-model="form.status"
@@ -274,7 +278,7 @@ const handleSubmit = () => {
                   id="currentClub"
                   v-model="form.currentClub"
                   type="text"
-                  placeholder="Nom du club"
+                  :placeholder="t('signup.club_name_ph')"
                   :required="clubRequired"
                   :disabled="!clubRequired"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
@@ -295,7 +299,7 @@ const handleSubmit = () => {
             </h2>
             <div class="grid md:grid-cols-2 gap-4">
               <div>
-                <label class="block mb-2">Photo de profil</label>
+                <label class="block mb-2">{{ t('signup.photo') }}</label>
                 <div class="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors">
                   <svg class="w-8 h-8 mx-auto mb-2 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -304,7 +308,7 @@ const handleSubmit = () => {
                 </div>
               </div>
               <div>
-                <label class="block mb-2">Vidéo highlight</label>
+                <label class="block mb-2">{{ t('signup.video') }}</label>
                 <div class="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors">
                   <svg class="w-8 h-8 mx-auto mb-2 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -345,7 +349,7 @@ const handleSubmit = () => {
 
               <div class="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label for="password" class="block mb-2">Mot de passe *</label>
+                  <label for="password" class="block mb-2">{{ t('signup.password') }}</label>
                   <div class="relative">
                     <input
                       id="password"
@@ -372,7 +376,7 @@ const handleSubmit = () => {
                 </div>
 
                 <div>
-                  <label for="confirmPassword" class="block mb-2">Confirmer le mot de passe *</label>
+                  <label for="confirmPassword" class="block mb-2">{{ t('signup.confirm_password') }}</label>
                   <input
                     id="confirmPassword"
                     v-model="form.confirmPassword"
