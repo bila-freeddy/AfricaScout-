@@ -129,3 +129,11 @@ Route::prefix('v1')->middleware('auth:sanctum')->controller(\App\Http\Controller
     Route::post('/shortlists/{shortlist}/players', 'addPlayer')->whereNumber('shortlist');
     Route::delete('/shortlists/{shortlist}/players/{player}', 'removePlayer')->whereNumber(['shortlist', 'player']);
 });
+
+
+// Notifications
+Route::prefix('v1')->middleware('auth:sanctum')->controller(\App\Http\Controllers\Api\NotificationController::class)->group(function () {
+    Route::get('/notifications', 'index');
+    Route::patch('/notifications/{notification}/read', 'markAsRead')->whereNumber('notification');
+    Route::post('/notifications/read-all', 'markAllAsRead');
+});
