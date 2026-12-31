@@ -102,3 +102,18 @@ Route::prefix('v1')->group(function () {
     // Lecture publique d'une vidéo
     Route::get('/players/videos/{playerVideo}', [PlayerVideoController::class, 'show']);
 });
+
+// Profils club et agent
+Route::prefix('v1')->group(function () {
+    foreach ([
+        'clubs'  => [\App\Http\Controllers\Api\ClubProfileController::class, 'clubProfile'],
+        'agents' => [\App\Http\Controllers\Api\AgentProfileController::class, 'agent'],
+    ] as $uri => [$controller, $param]) {
+        Route::middleware('auth:sanctum')->group(function () use ($uri, $controller) {
+            Route::get("/$uri/me", [$controller, 'me']);
+            Route::put("/$uri/me", [$controller, 'updateMe']);
+        });
+        Route::get("/$uri", [$controller, 'index']);
+        Route::get("/$uri/{{$param}}", [$controller, 'show'])->whereNumber($param);
+    }
+});

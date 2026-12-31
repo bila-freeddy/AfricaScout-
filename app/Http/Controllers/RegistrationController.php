@@ -54,6 +54,8 @@ class RegistrationController extends Controller
 
         DB::table('player_profiles')->insert([
             'user_id' => $userId,
+            'first_name' => explode(' ', trim($validated['name']), 2)[0],
+            'last_name' => explode(' ', trim($validated['name']), 2)[1] ?? explode(' ', trim($validated['name']), 2)[0],
             'declares_free_agent' => true,
             'free_agent_proof_type' => $validated['free_agent_proof_type'],
             'free_agent_proof_reference' => $validated['free_agent_proof_reference'],
@@ -84,6 +86,14 @@ class RegistrationController extends Controller
             'role' => 'agent_recruteur',
             'locale' => 'fr',
             'is_verified' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('agents')->insert([
+            'user_id' => $userId,
+            'company' => $validated['organization_name'] ?? null,
+            'license_number' => $validated['license_number'],
             'created_at' => now(),
             'updated_at' => now(),
         ]);
