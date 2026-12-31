@@ -117,3 +117,15 @@ Route::prefix('v1')->group(function () {
         Route::get("/$uri/{{$param}}", [$controller, 'show'])->whereNumber($param);
     }
 });
+
+
+// Shortlists
+Route::prefix('v1')->middleware('auth:sanctum')->controller(\App\Http\Controllers\Api\ShortlistController::class)->group(function () {
+    Route::get('/shortlists', 'index');
+    Route::post('/shortlists', 'store');
+    Route::get('/shortlists/{shortlist}', 'show')->whereNumber('shortlist');
+    Route::put('/shortlists/{shortlist}', 'update')->whereNumber('shortlist');
+    Route::delete('/shortlists/{shortlist}', 'destroy')->whereNumber('shortlist');
+    Route::post('/shortlists/{shortlist}/players', 'addPlayer')->whereNumber('shortlist');
+    Route::delete('/shortlists/{shortlist}/players/{player}', 'removePlayer')->whereNumber(['shortlist', 'player']);
+});
