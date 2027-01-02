@@ -18,6 +18,26 @@ class PlayerVideo extends Model
         'order',
     ];
 
+    protected $hidden = ['s3_key'];
+
+    protected $appends = ['url'];
+
+    // Lien externe tel quel, sinon lien signé valable 30 minutes.
+    public function getUrlAttribute(): ?string
+    {
+        if (! $this->s3_key) {
+            return null;
+        }
+
+        if (preg_match('#^https?://#i', $this->s3_key)) {
+            return $this->s3_key;
+        }
+
+        return \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'videos.stream', now()->addMinutes(30), ['playerVideo' => $this->id]
+        );
+    }
+
     protected function casts(): array
     {
         return [
