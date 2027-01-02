@@ -2,33 +2,28 @@
 import LocaleSwitcher from '@/Components/LocaleSwitcher.vue'
 import { useI18n } from '@/i18n'
 const { t } = useI18n()
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 
 const showPassword = ref(false)
 
 const form = useForm({
-  firstName: '',
-  lastName: '',
-  dateOfBirth: '',
+  first_name: '',
+  last_name: '',
+  date_of_birth: '',
   nationality: '',
   position: '',
-  preferredFoot: '',
-  height: '',
-  weight: '',
-  status: 'libre',
-  currentClub: '',
+  strong_foot: '',
+  height_cm: '',
+  weight_kg: '',
   email: '',
   password: '',
-  confirmPassword: '',
+  password_confirmation: '',
 })
 
-const clubRequired = computed(() => form.status !== 'libre')
 
 const handleSubmit = () => {
-  form.post(route('player.signup'), {
-    onError: () => {},
-  })
+  form.post('/inscription/joueur')
 }
 </script>
 
@@ -57,6 +52,10 @@ const handleSubmit = () => {
       <div class="max-w-4xl mx-auto bg-card rounded-xl shadow-lg p-6 md:p-8">
         <form @submit.prevent="handleSubmit" class="space-y-6">
 
+          <div v-if="Object.keys(form.errors).length" class="bg-red-50 border border-red-200 rounded-lg p-4">
+            <p v-for="(error, key) in form.errors" :key="key" class="text-red-700 text-sm">{{ error }}</p>
+          </div>
+
           <!-- Informations personnelles -->
           <div>
             <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
@@ -73,24 +72,24 @@ const handleSubmit = () => {
                 <label for="firstName" class="block mb-2">{{ t('signup.first_name') }}</label>
                 <input
                   id="firstName"
-                  v-model="form.firstName"
+                  v-model="form.first_name"
                   type="text"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
-                <p v-if="form.errors.firstName" class="text-red-500 text-sm mt-1">{{ form.errors.firstName }}</p>
+                <p v-if="form.errors.first_name" class="text-red-500 text-sm mt-1">{{ form.errors.first_name }}</p>
               </div>
 
               <div>
                 <label for="lastName" class="block mb-2">{{ t('signup.last_name') }}</label>
                 <input
                   id="lastName"
-                  v-model="form.lastName"
+                  v-model="form.last_name"
                   type="text"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
-                <p v-if="form.errors.lastName" class="text-red-500 text-sm mt-1">{{ form.errors.lastName }}</p>
+                <p v-if="form.errors.last_name" class="text-red-500 text-sm mt-1">{{ form.errors.last_name }}</p>
               </div>
 
               <div>
@@ -106,12 +105,12 @@ const handleSubmit = () => {
                 </label>
                 <input
                   id="dateOfBirth"
-                  v-model="form.dateOfBirth"
+                  v-model="form.date_of_birth"
                   type="date"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 />
-                <p v-if="form.errors.dateOfBirth" class="text-red-500 text-sm mt-1">{{ form.errors.dateOfBirth }}</p>
+                <p v-if="form.errors.date_of_birth" class="text-red-500 text-sm mt-1">{{ form.errors.date_of_birth }}</p>
               </div>
 
               <div>
@@ -130,16 +129,17 @@ const handleSubmit = () => {
                   required
                 >
                   <option value="">Sélectionnez un pays</option>
-                  <option value="senegal">Sénégal</option>
-                  <option value="cote-ivoire">Côte d'Ivoire</option>
-                  <option value="nigeria">Nigeria</option>
-                  <option value="cameroun">Cameroun</option>
-                  <option value="ghana">Ghana</option>
-                  <option value="maroc">Maroc</option>
-                  <option value="algerie">Algérie</option>
-                  <option value="tunisie">Tunisie</option>
-                  <option value="egypte">Égypte</option>
-                  <option value="autre">Autre</option>
+                  <option value="BFA">Burkina Faso</option>
+                  <option value="SEN">Sénégal</option>
+                  <option value="CIV">Côte d'Ivoire</option>
+                  <option value="NGA">Nigeria</option>
+                  <option value="CMR">Cameroun</option>
+                  <option value="GHA">Ghana</option>
+                  <option value="MAR">Maroc</option>
+                  <option value="DZA">Algérie</option>
+                  <option value="TUN">Tunisie</option>
+                  <option value="EGY">Égypte</option>
+                  <option value="XXX">Autre</option>
                 </select>
                 <p v-if="form.errors.nationality" class="text-red-500 text-sm mt-1">{{ form.errors.nationality }}</p>
               </div>
@@ -167,16 +167,16 @@ const handleSubmit = () => {
                   required
                 >
                   <option value="">Sélectionnez une position</option>
-                  <option value="gardien">Gardien de but</option>
-                  <option value="defenseur-central">Défenseur central</option>
-                  <option value="lateral-gauche">Latéral gauche</option>
-                  <option value="lateral-droit">Latéral droit</option>
-                  <option value="milieu-defensif">Milieu défensif</option>
-                  <option value="milieu-central">Milieu central</option>
-                  <option value="milieu-offensif">Milieu offensif</option>
-                  <option value="ailier-gauche">Ailier gauche</option>
-                  <option value="ailier-droit">Ailier droit</option>
-                  <option value="attaquant">Attaquant</option>
+                  <option value="GK">Gardien de but</option>
+                  <option value="CB">Défenseur central</option>
+                  <option value="LB">Latéral gauche</option>
+                  <option value="RB">Latéral droit</option>
+                  <option value="CDM">Milieu défensif</option>
+                  <option value="CM">Milieu central</option>
+                  <option value="CAM">Milieu offensif</option>
+                  <option value="LW">Ailier gauche</option>
+                  <option value="RW">Ailier droit</option>
+                  <option value="ST">Attaquant</option>
                 </select>
                 <p v-if="form.errors.position" class="text-red-500 text-sm mt-1">{{ form.errors.position }}</p>
               </div>
@@ -185,16 +185,16 @@ const handleSubmit = () => {
                 <label for="preferredFoot" class="block mb-2">{{ t('signup.preferred_foot') }}</label>
                 <select
                   id="preferredFoot"
-                  v-model="form.preferredFoot"
+                  v-model="form.strong_foot"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   required
                 >
                   <option value="">Sélectionnez</option>
-                  <option value="gauche">Gauche</option>
-                  <option value="droit">Droit</option>
-                  <option value="deux-pieds">Deux pieds</option>
+                  <option value="left">Gauche</option>
+                  <option value="right">Droit</option>
+                  <option value="both">Deux pieds</option>
                 </select>
-                <p v-if="form.errors.preferredFoot" class="text-red-500 text-sm mt-1">{{ form.errors.preferredFoot }}</p>
+                <p v-if="form.errors.strong_foot" class="text-red-500 text-sm mt-1">{{ form.errors.strong_foot }}</p>
               </div>
 
               <div>
@@ -203,19 +203,18 @@ const handleSubmit = () => {
                   <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18" />
                   </svg>
-                  Taille (cm) *
+                  Taille (cm)
                 </label>
                 <input
                   id="height"
-                  v-model="form.height"
+                  v-model="form.height_cm"
                   type="number"
                   placeholder="175"
                   min="140"
                   max="220"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
-                  required
                 />
-                <p v-if="form.errors.height" class="text-red-500 text-sm mt-1">{{ form.errors.height }}</p>
+                <p v-if="form.errors.height_cm" class="text-red-500 text-sm mt-1">{{ form.errors.height_cm }}</p>
               </div>
 
               <div>
@@ -225,97 +224,20 @@ const handleSubmit = () => {
                     <circle cx="12" cy="5" r="3" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 8h11l1.5 11H5L6.5 8z" />
                   </svg>
-                  Poids (kg) *
+                  Poids (kg)
                 </label>
                 <input
                   id="weight"
-                  v-model="form.weight"
+                  v-model="form.weight_kg"
                   type="number"
                   placeholder="70"
-                  min="50"
+                  min="40"
                   max="120"
                   class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
-                  required
                 />
-                <p v-if="form.errors.weight" class="text-red-500 text-sm mt-1">{{ form.errors.weight }}</p>
+                <p v-if="form.errors.weight_kg" class="text-red-500 text-sm mt-1">{{ form.errors.weight_kg }}</p>
               </div>
 
-            </div>
-          </div>
-
-          <!-- Statut professionnel -->
-          <div>
-            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-              <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
-              </svg>
-              Statut Professionnel
-            </h2>
-            <div class="grid md:grid-cols-2 gap-4">
-
-              <div>
-                <label for="status" class="block mb-2">{{ t('signup.status_req') }}</label>
-                <select
-                  id="status"
-                  v-model="form.status"
-                  class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
-                  required
-                >
-                  <option value="libre">Libre (sans contrat)</option>
-                  <option value="sous-contrat">Sous contrat</option>
-                  <option value="avec-agent">Avec agent</option>
-                </select>
-                <p v-if="form.errors.status" class="text-red-500 text-sm mt-1">{{ form.errors.status }}</p>
-              </div>
-
-              <div>
-                <label for="currentClub" class="block mb-2">
-                  Club actuel <span v-if="clubRequired">*</span>
-                </label>
-                <input
-                  id="currentClub"
-                  v-model="form.currentClub"
-                  type="text"
-                  :placeholder="t('signup.club_name_ph')"
-                  :required="clubRequired"
-                  :disabled="!clubRequired"
-                  class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"
-                />
-                <p v-if="form.errors.currentClub" class="text-red-500 text-sm mt-1">{{ form.errors.currentClub }}</p>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- Photos et vidéos -->
-          <div>
-            <h2 class="text-xl font-semibold mb-4 flex items-center gap-2">
-              <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              Photos et Vidéos
-            </h2>
-            <div class="grid md:grid-cols-2 gap-4">
-              <div>
-                <label class="block mb-2">{{ t('signup.photo') }}</label>
-                <div class="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors">
-                  <svg class="w-8 h-8 mx-auto mb-2 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                  </svg>
-                  <p class="text-sm text-muted-foreground">Cliquez pour télécharger</p>
-                </div>
-              </div>
-              <div>
-                <label class="block mb-2">{{ t('signup.video') }}</label>
-                <div class="border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors">
-                  <svg class="w-8 h-8 mx-auto mb-2 text-muted-foreground" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                  </svg>
-                  <p class="text-sm text-muted-foreground">Cliquez pour télécharger</p>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -379,17 +301,19 @@ const handleSubmit = () => {
                   <label for="confirmPassword" class="block mb-2">{{ t('signup.confirm_password') }}</label>
                   <input
                     id="confirmPassword"
-                    v-model="form.confirmPassword"
+                    v-model="form.password_confirmation"
                     :type="showPassword ? 'text' : 'password'"
                     class="w-full px-4 py-2 bg-input-background rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                     required
                   />
-                  <p v-if="form.errors.confirmPassword" class="text-red-500 text-sm mt-1">{{ form.errors.confirmPassword }}</p>
+                  <p v-if="form.errors.password_confirmation" class="text-red-500 text-sm mt-1">{{ form.errors.password_confirmation }}</p>
                 </div>
               </div>
 
             </div>
           </div>
+
+          <p class="text-sm text-muted-foreground">En créant ce compte, vous déclarez être un joueur libre, sans contrat avec un club.</p>
 
           <!-- Submit -->
           <div class="pt-4">
@@ -413,8 +337,8 @@ const handleSubmit = () => {
       <div class="mt-8 text-center space-y-2">
         <p class="text-sm text-muted-foreground">Vous êtes un recruteur ou un club ?</p>
         <div class="flex justify-center gap-4">
-          <Link href="/recruiter/signup" class="text-accent hover:underline">Inscription Recruteur</Link>
-          <Link href="/club/signup" class="text-accent hover:underline">Inscription Club</Link>
+          <Link href="/inscription/agent" class="text-accent hover:underline">Inscription Recruteur</Link>
+          <Link href="/inscription/club" class="text-accent hover:underline">Inscription Club</Link>
         </div>
       </div>
 

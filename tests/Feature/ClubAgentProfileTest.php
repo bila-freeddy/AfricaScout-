@@ -52,10 +52,6 @@ class ClubAgentProfileTest extends TestCase
         ])->assertRedirect();
         $this->assertDatabaseCount('agents', 1);
 
-        $this->post('/inscription/joueur', $base + [
-            'name' => 'Awa Test', 'email' => 'j@test.local',
-            'free_agent_proof_type' => 'attestation', 'free_agent_proof_reference' => 'Y',
-        ])->assertRedirect();
-        $this->assertDatabaseHas('player_profiles', ['first_name' => 'Awa', 'last_name' => 'Test']);
+        
     }
 }

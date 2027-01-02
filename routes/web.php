@@ -29,7 +29,7 @@ Route::get('/inscription/club',   [RegistrationController::class, 'showClubForm'
 Route::post('/inscription/club',  [RegistrationController::class, 'registerClub'])->name('register.club.submit')->middleware('throttle:5,1,register');
 
 // ─── Profils joueurs publics ───────────────────────────────────────
-Route::get('/player/signup',    fn() => Inertia::render('PlayerSignup'));
+Route::redirect('/player/signup', '/inscription/joueur');
 Route::get('/player/dashboard', fn() => Inertia::render('PlayerDashboard'));
 Route::get('/player/{id}',      [PlayerController::class, 'show']);
 
