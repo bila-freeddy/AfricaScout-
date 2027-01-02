@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +20,7 @@ class RegistrationController extends Controller
 
     public function showPlayerForm(): Response
     {
-        return Inertia::render('RegisterPlayer');
+        return Inertia::render('PlayerSignup');
     }
 
     public function showAgentForm(): Response
@@ -33,36 +35,39 @@ class RegistrationController extends Controller
 
     public function registerPlayer(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+        $data = $request->validate([
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'date_of_birth' => ['required', 'date', 'before:-15 years'],
+            'nationality' => ['required', 'string', 'size:3'],
+            'position' => ['required', 'in:GK,CB,LB,RB,CDM,CM,CAM,LW,RW,ST'],
+            'strong_foot' => ['required', 'in:left,right,both'],
+            'height_cm' => ['nullable', 'integer', 'min:140', 'max:220'],
+            'weight_kg' => ['nullable', 'integer', 'min:40', 'max:120'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
-            'free_agent_proof_type' => ['required', 'string', 'max:120'],
-            'free_agent_proof_reference' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $userId = DB::table('users')->insertGetId([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => 'joueur',
-            'locale' => 'fr',
-            'is_verified' => false,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Joueur libre : simple déclaration, aucun justificatif exigé.
+        $user = DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['first_name'].' '.$data['last_name'],
+                'email' => $data['email'],
+                'password' => $data['password'],
+                'role' => 'joueur',
+                'status' => 'active',
+                'locale' => 'fr',
+                'is_verified' => false,
+            ]);
+            $user->playerProfile()->create(
+                collect($data)->except(['email', 'password'])->all() + ['declares_free_agent' => true]
+            );
 
-        DB::table('player_profiles')->insert([
-            'user_id' => $userId,
-            'first_name' => explode(' ', trim($validated['name']), 2)[0],
-            'last_name' => explode(' ', trim($validated['name']), 2)[1] ?? explode(' ', trim($validated['name']), 2)[0],
-            'declares_free_agent' => true,
-            'free_agent_proof_type' => $validated['free_agent_proof_type'],
-            'free_agent_proof_reference' => $validated['free_agent_proof_reference'],
-            'verification_status' => 'en_attente',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+            return $user;
+        });
+
+        Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect()->route('joueur.dashboard');
     }
@@ -109,6 +114,9 @@ class RegistrationController extends Controller
             'updated_at' => now(),
         ]);
 
+        Auth::loginUsingId($userId);
+        $request->session()->regenerate();
+
         return redirect()->route('agent.dashboard');
     }
 
@@ -147,6 +155,9 @@ class RegistrationController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        Auth::loginUsingId($userId);
+        $request->session()->regenerate();
 
         return redirect()->route('club.dashboard');
     }

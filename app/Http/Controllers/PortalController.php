@@ -4,14 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PortalController extends Controller
 {
-    public function redirectToRoleSpace(): RedirectResponse
+    public function redirectToRoleSpace(Request $request): RedirectResponse
     {
-        $currentUser = $this->resolveCurrentUser();
+        /** @var User|null $currentUser */
+        $currentUser = $request->user() ?? Auth::user();
+        abort_unless($currentUser !== null, 401);
 
         return match ($currentUser->role) {
             'club' => redirect()->route('club.dashboard'),
@@ -22,21 +26,16 @@ class PortalController extends Controller
 
     public function joueurDashboard(): Response
     {
-        return Inertia::render('JoueurDashboard');
+        return Inertia::render('PlayerDashboard');
     }
 
     public function agentDashboard(): Response
     {
-        return Inertia::render('recruiter');
+        return Inertia::render('RecruiterDashboard');
     }
 
     public function clubDashboard(): Response
     {
         return Inertia::render('ClubDashboard');
-    }
-
-    private function resolveCurrentUser(): User
-    {
-        return User::query()->find(1) ?? User::query()->firstOrFail();
     }
 }

@@ -29,8 +29,8 @@ Route::get('/inscription/club',   [RegistrationController::class, 'showClubForm'
 Route::post('/inscription/club',  [RegistrationController::class, 'registerClub'])->name('register.club.submit')->middleware('throttle:5,1,register');
 
 // ─── Profils joueurs publics ───────────────────────────────────────
-Route::get('/player/signup',    fn() => Inertia::render('PlayerSignup'));
-Route::get('/player/dashboard', fn() => Inertia::render('PlayerDashboard'));
+Route::redirect('/player/signup', '/inscription/joueur');
+Route::redirect('/player/dashboard', '/dashboard/joueur');
 Route::get('/player/{id}',      [PlayerController::class, 'show']);
 
 // ─── Portail ──────────────────────────────────────────────────────
@@ -42,22 +42,20 @@ Route::get('/dashboard/joueur', [PortalController::class, 'joueurDashboard'])
     ->middleware(['auth', 'role:joueur'])->name('joueur.dashboard');
 
 // ─── Dashboard Agent ──────────────────────────────────────────────
-Route::get('/dashboard/agent', [PortalController::class, 'agentDashboard'])
+Route::get('/dashboard/agent', [PlayerController::class, 'index'])
     ->middleware(['auth', 'role:agent_recruteur'])->name('agent.dashboard');
-Route::get('/recruiter/dashboard', [PlayerController::class, 'index'])
-    ->middleware(['auth', 'role:agent_recruteur']);
+Route::redirect('/recruiter/dashboard', '/dashboard/agent');
 Route::get('/recruiter/home', [PlayerController::class, 'indexRecruiterHome'])
     ->middleware(['auth', 'role:agent_recruteur']);
-Route::get('/recruiter/signup', fn() => Inertia::render('RecruiterSignup'));
+Route::redirect('/recruiter/signup', '/inscription/agent');
 
 // ─── Dashboard Club ───────────────────────────────────────────────
-Route::get('/dashboard/club', [PortalController::class, 'clubDashboard'])
+Route::get('/dashboard/club', [PlayerController::class, 'indexClub'])
     ->middleware(['auth', 'role:club'])->name('club.dashboard');
-Route::get('/club/dashboard', [PlayerController::class, 'indexClub'])
-    ->middleware(['auth', 'role:club']);
+Route::redirect('/club/dashboard', '/dashboard/club');
 Route::get('/club/home', [PlayerController::class, 'indexClubHome'])
     ->middleware(['auth', 'role:club']);
-Route::get('/club/signup', fn() => Inertia::render('ClubSignup'));
+Route::redirect('/club/signup', '/inscription/club');
 
 // ─── Vidéos ───────────────────────────────────────────────────────
 Route::post('/players/{player}/videos', [ClubPlayerVideoController::class, 'store'])
