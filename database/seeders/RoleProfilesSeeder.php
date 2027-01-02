@@ -66,8 +66,7 @@ class RoleProfilesSeeder extends Seeder
 
                 'first_name' => 'Joueur',
                 'last_name' => 'Libre Demo',
-                'strong_foot' => 'Droit',
-                'contract_status' => 'free',
+                'strong_foot' => 'right',
 
                 'matches_played' => 0,
                 'goals' => 0,

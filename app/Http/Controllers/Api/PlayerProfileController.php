@@ -75,6 +75,8 @@ class PlayerProfileController extends Controller
             ], 404);
         }
 
+        abort_unless($profile->canBeManagedBy($request->user()), 403, 'Profil géré par le club.');
+
         $profile->update($request->validated());
 
         return response()->json([
@@ -119,11 +121,7 @@ class PlayerProfileController extends Controller
 public function update(UpdatePlayerProfileRequest $request, PlayerProfile $playerProfile)
     {
         $user = $request->user();
-        $authorized = $user && in_array($user->id, array_filter([
-            $playerProfile->user_id,
-            $playerProfile->club_user_id,
-            $playerProfile->agent_user_id,
-        ]), true);
+        $authorized = $playerProfile->canBeManagedBy($user);
 
         if (! $authorized) {
             return response()->json(['success' => false, 'message' => 'Forbidden'], 403);
@@ -173,11 +171,13 @@ public function destroy(PlayerProfile $playerProfile)
         ], 404);
     }
 
+    abort_unless($profile->canBeManagedBy($request->user()), 403, 'Profil géré par le club.');
+
     if ($profile->photo && Storage::disk('public')->exists($profile->photo)) {
         Storage::disk('public')->delete($profile->photo);
     }
 
-    $file = $request->file('photo');
+        $file = $request->file('photo');
 
     $path = $file->storeAs(
         'players',

@@ -7,6 +7,7 @@ use App\Models\PlayerVideo;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ClubPlayerVideoController extends Controller
 {
@@ -21,7 +22,9 @@ class ClubPlayerVideoController extends Controller
         Request $request,
         PlayerProfile $playerProfile
     ): RedirectResponse {
-        $currentUser = $this->resolveCurrentUser();
+        /** @var User|null $currentUser */
+        $currentUser = $request->user() ?? Auth::user();
+        abort_unless($currentUser !== null, 401);
 
         // Le club doit être le club associé au profil du joueur.
         abort_unless(
@@ -42,18 +45,5 @@ class ClubPlayerVideoController extends Controller
         ]);
 
         return back();
-    }
-
-    /**
-     * Retourne l'utilisateur courant.
-     *
-     * Méthode temporaire utilisée pendant la phase actuelle.
-     * Elle pourra être remplacée par Auth::user() lorsque
-     * l'authentification Web sera complètement branchée.
-     */
-    private function resolveCurrentUser(): User
-    {
-        return User::query()->find(1)
-            ?? User::query()->firstOrFail();
     }
 }

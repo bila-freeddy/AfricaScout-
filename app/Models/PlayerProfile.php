@@ -149,4 +149,14 @@ class PlayerProfile extends Model
 
 
 
+
+    // Sous contrat : le club. Libre : le joueur, et son agent s'il en a un.
+    public function canBeManagedBy(User $user): bool
+    {
+        if ($this->club_user_id) {
+            return $user->id === $this->club_user_id;
+        }
+
+        return $user->id === $this->user_id || $user->id === $this->agent_user_id;
+    }
 }

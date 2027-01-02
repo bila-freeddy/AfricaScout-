@@ -55,6 +55,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/players/{playerProfile}/assign-club', [PlayerAssignmentController::class, 'assignClub']);
         Route::post('/players/{playerProfile}/assign-agent', [PlayerAssignmentController::class, 'assignAgent']);
         Route::post('/players/me/confirm-agent', [PlayerAssignmentController::class, 'confirmAgent']);
+        Route::post('/transfers/{transfer}/confirm', [PlayerAssignmentController::class, 'confirmTransfer']);
         Route::post('/players/me/reject-agent', [PlayerAssignmentController::class, 'rejectAgent']);
 
         /*
@@ -100,4 +101,46 @@ Route::prefix('v1')->group(function () {
 
     // Lecture publique d'une vidéo
     Route::get('/players/videos/{playerVideo}', [PlayerVideoController::class, 'show']);
+});
+
+// Profils club et agent
+Route::prefix('v1')->group(function () {
+    foreach ([
+        'clubs'  => [\App\Http\Controllers\Api\ClubProfileController::class, 'clubProfile'],
+        'agents' => [\App\Http\Controllers\Api\AgentProfileController::class, 'agent'],
+    ] as $uri => [$controller, $param]) {
+        Route::middleware('auth:sanctum')->group(function () use ($uri, $controller) {
+            Route::get("/$uri/me", [$controller, 'me']);
+            Route::put("/$uri/me", [$controller, 'updateMe']);
+        });
+        Route::get("/$uri", [$controller, 'index']);
+        Route::get("/$uri/{{$param}}", [$controller, 'show'])->whereNumber($param);
+    }
+});
+
+
+// Shortlists
+Route::prefix('v1')->middleware('auth:sanctum')->controller(\App\Http\Controllers\Api\ShortlistController::class)->group(function () {
+    Route::get('/shortlists', 'index');
+    Route::post('/shortlists', 'store');
+    Route::get('/shortlists/{shortlist}', 'show')->whereNumber('shortlist');
+    Route::put('/shortlists/{shortlist}', 'update')->whereNumber('shortlist');
+    Route::delete('/shortlists/{shortlist}', 'destroy')->whereNumber('shortlist');
+    Route::post('/shortlists/{shortlist}/players', 'addPlayer')->whereNumber('shortlist');
+    Route::delete('/shortlists/{shortlist}/players/{player}', 'removePlayer')->whereNumber(['shortlist', 'player']);
+});
+
+
+// Notifications
+Route::prefix('v1')->middleware('auth:sanctum')->controller(\App\Http\Controllers\Api\NotificationController::class)->group(function () {
+    Route::get('/notifications', 'index');
+    Route::patch('/notifications/{notification}/read', 'markAsRead')->whereNumber('notification');
+    Route::post('/notifications/read-all', 'markAllAsRead');
+});
+
+
+// Transferts : consultation et refus
+Route::prefix('v1')->middleware('auth:sanctum')->controller(\App\Http\Controllers\Api\PlayerAssignmentController::class)->group(function () {
+    Route::get('/transfers', 'indexTransfers');
+    Route::post('/transfers/{transfer}/reject', 'rejectTransfer');
 });
