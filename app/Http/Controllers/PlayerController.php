@@ -211,7 +211,7 @@ class PlayerController extends Controller
                         'thumbnail' => $video->thumbnail_url,
 
                         // Clé du stockage S3/MinIO
-                        's3_key' => $video->s3_key,
+                        'url' => auth()->check() ? $video->url : null,
 
                         'duration_seconds' => $video->duration_seconds,
 

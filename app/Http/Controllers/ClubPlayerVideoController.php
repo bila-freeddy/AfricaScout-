@@ -35,7 +35,7 @@ class ClubPlayerVideoController extends Controller
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'video_url' => ['required', 'url', 'max:2048'],
+            'video_url' => ['required', 'url:http,https', 'max:2048'],
         ]);
 
         PlayerVideo::query()->create([

@@ -25,13 +25,6 @@ class PlayerVideoController extends Controller
             ], 404);
         }
 
-        if (! $profile->canBeManagedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Forbidden',
-            ], 403);
-        }
-
         return response()->json([
             'success' => true,
             'data' => $profile->videos()->orderBy('order')->get(),
@@ -60,7 +53,7 @@ class PlayerVideoController extends Controller
             ], 403);
         }
 
-        $path = $request->file('video')->store('player-videos', 'public');
+        $path = $request->file('video')->store('player-videos', 'local');
 
         $video = PlayerVideo::create([
             'player_profile_id' => $profile->id,
@@ -79,29 +72,19 @@ class PlayerVideoController extends Controller
     /**
      * Affiche une vidéo.
      */
-        public function show(Request $request, PlayerVideo $playerVideo)
+        public function show(PlayerVideo $playerVideo)
     {
-        $user = $request->user() ?? auth('sanctum')->user();
-        $userId = $user?->id;
-        $profile = $playerVideo->playerProfile;
+        return response()->json(['success' => true, 'data' => $playerVideo]);
+    }
 
-        $isOwner = $userId && $profile && (
-            $profile->user_id === $userId
-            || $profile->club_user_id === $userId
-            || $profile->agent_user_id === $userId
-        );
+    /**
+     * Envoie le fichier : accès uniquement par lien signé et temporaire.
+     */
+    public function stream(PlayerVideo $playerVideo)
+    {
+        abort_unless(Storage::disk('local')->exists($playerVideo->s3_key), 404);
 
-        if (! $isOwner) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Forbidden',
-            ], 403);
-        }
-
-        return response()->json([
-            'success' => true,
-            'data'    => $playerVideo,
-        ]);
+        return response()->file(Storage::disk('local')->path($playerVideo->s3_key));
     }
 
     /**
@@ -119,7 +102,7 @@ class PlayerVideoController extends Controller
             ], 403);
         }
 
-        Storage::disk('public')->delete($playerVideo->s3_key);
+        Storage::disk('local')->delete($playerVideo->s3_key);
 
         $playerVideo->delete();
 

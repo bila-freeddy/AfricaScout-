@@ -100,7 +100,8 @@ Route::prefix('v1')->group(function () {
     Route::get('/players/{playerProfile}', [PlayerProfileController::class, 'show']);
 
     // Lecture publique d'une vidéo
-    Route::get('/players/videos/{playerVideo}', [PlayerVideoController::class, 'show']);
+    Route::get('/players/videos/{playerVideo}', [PlayerVideoController::class, 'show'])->middleware('auth:sanctum');
+    Route::get('/videos/{playerVideo}/stream', [PlayerVideoController::class, 'stream'])->middleware('signed')->name('videos.stream');
 });
 
 // Profils club et agent

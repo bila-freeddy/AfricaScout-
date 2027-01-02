@@ -88,7 +88,7 @@ class PlayerProfileController extends Controller
     // GET /api/v1/players/{playerProfile}
     public function show(PlayerProfile $playerProfile)
     {
-        $playerProfile->load('user:id,name', 'videos');
+        $playerProfile->load(auth('sanctum')->check() ? ['user:id,name', 'videos'] : ['user:id,name']);
 
         return response()->json([
             'success' => true,
