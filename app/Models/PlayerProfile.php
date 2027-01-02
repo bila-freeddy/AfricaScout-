@@ -8,6 +8,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PlayerProfile extends Model
 {
+    // Supprimer un profil efface aussi ses fichiers.
+    protected static function booted(): void
+    {
+        static::deleting(function (PlayerProfile $profile) {
+            foreach ($profile->videos()->get() as $video) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete((string) $video->s3_key);
+                $video->delete();
+            }
+            if ($profile->photo) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($profile->photo);
+            }
+        });
+    }
+
     protected $fillable = [
         'user_id',
 
