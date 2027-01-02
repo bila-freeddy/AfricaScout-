@@ -137,3 +137,10 @@ Route::prefix('v1')->middleware('auth:sanctum')->controller(\App\Http\Controller
     Route::patch('/notifications/{notification}/read', 'markAsRead')->whereNumber('notification');
     Route::post('/notifications/read-all', 'markAllAsRead');
 });
+
+
+// Transferts : consultation et refus
+Route::prefix('v1')->middleware('auth:sanctum')->controller(\App\Http\Controllers\Api\PlayerAssignmentController::class)->group(function () {
+    Route::get('/transfers', 'indexTransfers');
+    Route::post('/transfers/{transfer}/reject', 'rejectTransfer');
+});

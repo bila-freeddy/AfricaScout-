@@ -186,4 +186,41 @@ class PlayerAssignmentController extends Controller
             'data'    => $transfer->fresh(),
         ]);
     }
+
+    // GET /api/v1/transfers : uniquement les demandes qui concernent l'utilisateur.
+    public function indexTransfers(Request $request)
+    {
+        $id = $request->user()->id;
+
+        $transfers = Transfer::with('playerProfile')
+            ->where(fn ($q) => $q->where('from_club_id', $id)
+                ->orWhere('to_club_id', $id)
+                ->orWhereHas('playerProfile', fn ($p) => $p->where('user_id', $id)->orWhere('agent_user_id', $id)))
+            ->latest('id')
+            ->paginate(20)
+            ->through(fn ($t) => $t->only(['id', 'player_profile_id', 'from_club_id', 'to_club_id', 'status',
+                'player_confirmed', 'from_club_confirmed', 'agent_confirmed'])
+                + ['player_name' => $t->playerProfile?->full_name]);
+
+        return response()->json($transfers);
+    }
+
+    // POST /api/v1/transfers/{transfer}/reject : refus par une partie, ou retrait par le demandeur.
+    public function rejectTransfer(Request $request, Transfer $transfer)
+    {
+        $id = $request->user()->id;
+        $profile = $transfer->playerProfile;
+
+        $allowed = $id === $transfer->from_club_id
+            || $id === $transfer->to_club_id
+            || ($profile && $id === $profile->user_id)
+            || ($profile && ! $transfer->from_club_id && $id === $profile->agent_user_id);
+
+        abort_unless($allowed, 403, 'Forbidden');
+        abort_unless($transfer->status === 'pending', 422, 'Ce transfert est déjà clôturé.');
+
+        $transfer->update(['status' => 'cancelled']);
+
+        return response()->json(['success' => true]);
+    }
 }
