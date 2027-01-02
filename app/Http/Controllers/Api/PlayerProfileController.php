@@ -135,6 +135,12 @@ public function update(UpdatePlayerProfileRequest $request, PlayerProfile $playe
     // DELETE /api/v1/players/{playerProfile}
 public function destroy(PlayerProfile $playerProfile)
     {
+        abort_if(
+            $playerProfile->club_user_id && auth()->user()?->role !== 'admin',
+            403,
+            'Joueur sous contrat : suppression réservée à l’administrateur.'
+        );
+
         $user = auth()->user();
         $authorized = $user && (
             $playerProfile->user_id === $user->id
