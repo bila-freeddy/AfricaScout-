@@ -40,6 +40,11 @@ class Transfer extends Model
         ];
     }
 
+    public function playerProfile(): BelongsTo
+    {
+        return $this->belongsTo(PlayerProfile::class);
+    }
+
     public function initiatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'initiated_by_user_id');

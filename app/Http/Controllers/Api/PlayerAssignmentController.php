@@ -23,6 +23,10 @@ class PlayerAssignmentController extends Controller
             ], 422);
         }
 
+        if (Transfer::where('player_profile_id', $playerProfile->id)->where('to_club_id', $user->id)->where('status', 'pending')->exists()) {
+            return response()->json(['success' => false, 'message' => 'Une demande est déjà en attente.'], 422);
+        }
+
         $transfer = \App\Models\Transfer::create([
             'player_profile_id'    => $playerProfile->id,
             'from_club_id'         => $playerProfile->club_user_id,
@@ -125,6 +129,11 @@ class PlayerAssignmentController extends Controller
             ], 422);
         }
 
+        // Le joueur a changé de club depuis la demande : elle n'est plus valable.
+        if ((int) $profile->club_user_id !== (int) $transfer->from_club_id) {
+            return response()->json(['success' => false, 'message' => 'Demande périmée.'], 422);
+        }
+
         $updates = [];
 
         if ($user->id === $profile->user_id) {
@@ -167,6 +176,9 @@ class PlayerAssignmentController extends Controller
             $profile->update([
                 'club_user_id' => $transfer->to_club_id,
             ]);
+
+            Transfer::where('player_profile_id', $profile->id)->where('status', 'pending')
+                ->update(['status' => 'cancelled']);
         }
 
         return response()->json([
